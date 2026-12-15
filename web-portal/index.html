@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrowServer — Play Growtopia in Browser</title>
+    <link rel="stylesheet" href="/portal.css" />
+  </head>
+  <body>
+    <!-- Landing View -->
+    <main id="landing-view" class="landing">
+      <div class="hero-card">
+        <div class="badge-row">
+          <span class="badge">WebRTC Cloud Gaming</span>
+          <span id="server-status" class="status-pill checking">
+            <span class="dot"></span>
+            <span id="server-status-text">Checking GrowServer...</span>
+          </span>
+        </div>
+
+        <h1>GrowServer</h1>
+        <p class="lead">
+          Play the authentic Growtopia PC client directly in your browser—powered by Wine + Neko WebRTC
+          and connected to your private <strong>GrowServer</strong> instance.
+        </p>
+
+        <div class="cta-row">
+          <button id="btn-play" class="btn-play" type="button">
+            Play Growtopia in Browser
+          </button>
+          <button id="btn-recheck" class="btn-secondary" type="button">
+            Refresh Status
+          </button>
+        </div>
+
+        <section class="controls-grid" aria-label="Controls Guide">
+          <div class="control-box">
+            <h3>Movement &amp; Actions</h3>
+            <ul>
+              <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or <kbd>Arrows</kbd> — Move &amp; Jump</li>
+              <li><kbd>Space</kbd> — Punch / Break</li>
+              <li><kbd>Left Click</kbd> — Place / Punch / Interact</li>
+              <li><kbd>Enter</kbd> — Open Chat</li>
+            </ul>
+          </div>
+          <div class="control-box">
+            <h3>Browser Stream Tips</h3>
+            <ul>
+              <li>Click inside the game window to lock mouse/keyboard</li>
+              <li>Use the floating bar to toggle <strong>Fullscreen</strong></li>
+              <li>Click <strong>Unmute</strong> if browser blocks initial audio</li>
+              <li>Use <strong>Reconnect</strong> if the stream stalls</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Fullscreen Stream View -->
+    <section id="stream-view" class="stream-view hidden" aria-label="Growtopia WebRTC Stream">
+      <iframe
+        id="stream-frame"
+        title="Growtopia WebRTC Stream"
+        allow="autoplay; fullscreen; clipboard-read; clipboard-write"
+        allowfullscreen
+      ></iframe>
+
+      <div id="floating-bar" class="floating-bar">
+        <span class="bar-title">GrowServer</span>
+        <button id="btn-fullscreen" class="bar-btn" type="button">Fullscreen</button>
+        <button id="btn-mute" class="bar-btn" type="button">Mute / Unmute</button>
+        <button id="btn-reconnect" class="bar-btn" type="button">Reconnect</button>
+        <button id="btn-back" class="bar-btn danger" type="button">Exit</button>
+      </div>
+    </section>
+
+    <script src="/portal.js"></script>
+  </body>
+</html>

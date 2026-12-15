@@ -1,0 +1,30 @@
+:80 {
+	# Health check proxied to GrowServer login/HTTP endpoint
+	handle /api/health {
+		rewrite * /
+		reverse_proxy growserver:17901
+	}
+
+	# Expose Neko access password from container environment for seamless auto-login
+	handle /api/config.json {
+		header Content-Type application/json
+		respond `{"nekoPassword":"{$NEKO_PASSWORD:growtopia}"}` 200
+	}
+
+	# Proxy WebRTC UI & WebSocket stream under /stream/
+	handle_path /stream/* {
+		reverse_proxy gt-web-client:8080
+	}
+
+	# Fallback for Neko root WebSocket path if requested directly
+	handle /ws {
+		reverse_proxy gt-web-client:8080
+	}
+
+	# Serve static Web Portal files
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

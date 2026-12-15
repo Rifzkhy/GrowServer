@@ -1,0 +1,75 @@
+services:
+  growserver:
+    build:
+      context: .
+      dockerfile: docker/growserver/Dockerfile
+    container_name: growserver
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      XDG_DATA_HOME: /data/caddy
+    ports:
+      - "443:443/tcp"
+      - "17091:17091/udp"
+      - "17900:17900/tcp"
+      - "17901:17901/tcp"
+      - "17902:17902/tcp"
+    volumes:
+      - growserver_data:/app/data
+      - growserver_cache:/app/.cache
+      - caddy_data:/data/caddy
+    networks:
+      - growtopia_net
+
+  gt-web-client:
+    build:
+      context: ./docker/gt-client
+      dockerfile: Dockerfile
+    container_name: gt-web-client
+    restart: unless-stopped
+    depends_on:
+      - growserver
+    shm_size: "2gb"
+    environment:
+      NEKO_SCREEN: "1280x720@60"
+      NEKO_PASSWORD: "${NEKO_PASSWORD:-growtopia}"
+      NEKO_PASSWORD_ADMIN: "${NEKO_PASSWORD_ADMIN:-admin}"
+      NEKO_EPR: "52000-52100"
+      NEKO_ICELITE: "1"
+      NEKO_NAT1TO1: "${NEKO_NAT1TO1:-127.0.0.1}"
+      GROWSERVER_HOST: "growserver"
+    ports:
+      - "8080:8080/tcp"
+      - "52000-52100:52000-52100/udp"
+    volumes:
+      - ./client-files:/opt/growtopia:ro
+      - caddy_data:/certs/caddy:ro
+      - wine_prefix:/home/neko/.wine
+    networks:
+      - growtopia_net
+
+  web-portal:
+    build:
+      context: ./web-portal
+      dockerfile: Dockerfile
+    container_name: growserver-web-portal
+    restart: unless-stopped
+    depends_on:
+      - growserver
+      - gt-web-client
+    environment:
+      NEKO_PASSWORD: "${NEKO_PASSWORD:-growtopia}"
+    ports:
+      - "3000:80/tcp"
+    networks:
+      - growtopia_net
+
+volumes:
+  growserver_data:
+  growserver_cache:
+  caddy_data:
+  wine_prefix:
+
+networks:
+  growtopia_net:
+    driver: bridge
